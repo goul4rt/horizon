@@ -353,9 +353,11 @@ def reconstruct_calls(sha: str) -> bytes:
         source.mkdir()
         subprocess.run(["tar", "-xf", str(archive)], cwd=source, check=True)
         calls = folder / "calls.json"
+        # Captured: `sdk-previous` prints the build it found on stdout, and the workflow captures that print as
+        # the previous build; this cargo run's own `surface ...` lines would corrupt it.
         subprocess.run(["cargo", "run", "--locked", "--release", "-q", "-p", "horizon-mod-api-gen", "--bin",
                         "horizon-stage", "--", "surface", str(source), str(folder / "surface.json"), "--calls",
-                        str(calls)], cwd=root, check=True)
+                        str(calls)], cwd=root, check=True, capture_output=True)
         return calls.read_bytes()
 
 
