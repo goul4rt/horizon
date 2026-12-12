@@ -1,0 +1,3 @@
+ids = ["method:Hooks::living_breathe"]
+why = "`living_breathe` gains a read-only `air` (`[air, max_air]`: what the entity has before this tick's breathing, down to -19 while it drowns, and the most it can hold) and its hook version rises to 2, so its signature changes for wasm mods. `can_breathe`, `consume` and `refill` keep their meaning and defaults."
+migrate = "Rebuild wasm mods against this SDK. A mod that builds `LivingBreatheEvent` with a full literal or matches it exhaustively adds `air` (or `..`); answers to `can_breathe`, `consume` and `refill` are unchanged."
