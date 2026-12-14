@@ -74,7 +74,12 @@ def render(report, info):
 def rustfmt(text):
     """The text as the committed file has it: run through rustfmt, like the workspace's code."""
     done = subprocess.run(
-        ["rustfmt", "--edition", "2024", "--emit", "stdout"], input=text, capture_output=True, text=True, check=True
+        ["rustfmt", "--edition", "2024", "--emit", "stdout"],
+        input=text,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
     )
     return done.stdout
 
@@ -85,13 +90,13 @@ def main():
     parser.add_argument("--out", type=Path, default=ROOT / "crates/horizon-protocol/src/ids.rs")
     parser.add_argument("--check", action="store_true", help="exit 1 if --out differs instead of writing it")
     args = parser.parse_args()
-    text = render(json.loads(args.report.read_text()), lab.version_info())
+    text = render(json.loads(args.report.read_text(encoding="utf-8")), lab.version_info())
     if args.check:
-        if not args.out.exists() or args.out.read_text() != text:
+        if not args.out.exists() or args.out.read_text(encoding="utf-8") != text:
             print(f"{args.out} does not match {args.report}; run tools/generate_packet_ids.py", file=sys.stderr)
             return 1
         return 0
-    args.out.write_text(text)
+    args.out.write_text(text, encoding="utf-8", newline="\n")
     return 0
 
 
